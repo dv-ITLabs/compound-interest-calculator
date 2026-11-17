@@ -1,0 +1,347 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>מחשבון ריבית דריבית | זהבה</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Heebo:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#F5F4EF; --surface:#FDFCF9; --ink:#17221E; --muted:#5B6661; --line:#E2E3DC;
+  --green:#2F5D4E; --green-soft:#E4ECE7; --gold:#C9A45C; --danger:#B4452E; --danger-soft:#F6E4DE;
+  --deposit:#C9A45C; --growth:#2F5D4E; --cash:#B4452E;
+  --display:'Rubik','Heebo',Arial,sans-serif; --body:'Heebo',Arial,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1A16; --surface:#17221E; --ink:#F5F4EF; --muted:#D9C8B4; --line:#2C4339;
+  --green:#7FC4A5; --green-soft:#253A31; --gold:#C9A45C; --danger:#F08A6E; --danger-soft:#3A2420;
+  --deposit:#C9A45C; --growth:#7FC4A5; --cash:#F08A6E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1A16; --surface:#17221E; --ink:#F5F4EF; --muted:#D9C8B4; --line:#2C4339;
+  --green:#7FC4A5; --green-soft:#253A31; --gold:#C9A45C; --danger:#F08A6E; --danger-soft:#3A2420;
+  --deposit:#C9A45C; --growth:#7FC4A5; --cash:#F08A6E; color-scheme:dark}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding:24px 16px 96px 16px;
+  -webkit-tap-highlight-color:transparent}
+.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+header{display:flex;flex-direction:column;gap:6px}
+.tag{align-self:flex-start;font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--green);background:var(--green-soft);padding:4px 12px;border-radius:999px}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,7vw,44px);line-height:1.1;margin:0;text-wrap:balance}
+.lead{color:var(--muted);margin:0;max-width:60ch}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+.card{background:var(--surface);border-radius:20px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(23,34,30,.06)}
+
+form{display:flex;flex-direction:column;gap:16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label,.lbl{font-weight:700;font-size:15px}
+.input{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden;min-height:52px}
+.input:focus-within{border-color:var(--green)}
+.input span{padding:0 12px;color:var(--muted);font-weight:700;white-space:nowrap}
+.input input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:500 18px var(--display);padding:12px;font-variant-numeric:tabular-nums;outline:none;direction:ltr;text-align:right}
+.field.bad .input{border-color:var(--danger)}
+.err{font-size:13px;color:var(--danger);margin:0;min-height:0}
+.err:empty{display:none}
+.check{display:flex;gap:10px;align-items:center;font-weight:500;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--green)}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
+.presets button{font:500 15px var(--body);border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
+.presets button:hover,.presets button:focus-visible{border-color:var(--green);color:var(--green);outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:500 14px var(--body);border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer}
+.chips button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.chips button[aria-pressed="true"]{background:var(--green-soft);border-color:var(--green);color:var(--green);font-weight:700}
+.presets button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--surface)}
+
+.results{display:flex;flex-direction:column;gap:18px;scroll-margin-top:16px}
+.big{display:flex;flex-direction:column;gap:2px}
+.big .k{color:var(--muted);font-weight:500}
+.big .v{font-family:var(--display);font-weight:800;font-size:clamp(34px,10vw,60px);line-height:1.05;color:var(--green);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.stat{border-radius:14px;background:var(--bg);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.stat .k{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.stat .v{font-family:var(--display);font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.neg{background:var(--danger-soft)}
+.stat.neg .v{color:var(--danger)}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:none}
+
+.chart-wrap{position:relative}
+.chart{width:100%;touch-action:pan-y}
+.chart svg{display:block;width:100%;height:auto;direction:ltr}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.4;box-shadow:0 4px 16px rgba(0,0,0,.12);white-space:nowrap;font-variant-numeric:tabular-nums}
+.tip[hidden]{display:none}
+.tip b{font-family:var(--display)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:0;padding:0;list-style:none}
+.legend li{display:flex;align-items:center;gap:6px}
+.legend .ln{width:16px;height:0;border-top:2.5px dashed var(--cash)}
+.sel{border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:500 16px var(--body);min-height:52px;padding:0 12px;width:100%}
+.sel:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;align-self:flex-start}
+.seg button{font:500 15px var(--body);border:0;background:transparent;color:var(--ink);padding:8px 18px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--green);color:var(--surface);font-weight:700}
+.tblw{max-height:380px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:8px 10px;text-align:start;white-space:nowrap}
+th{position:sticky;top:0;background:var(--green-soft);color:var(--ink);font-weight:700}
+tbody tr:nth-child(even){background:var(--bg)}
+.go{font:700 17px var(--body);border:0;border-radius:999px;background:var(--green);color:var(--surface);min-height:52px;cursor:pointer}
+.go:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hint{font-size:13px;color:var(--muted);margin:0}
+
+.real{border-inline-start:4px solid var(--gold);padding:12px 16px;background:var(--bg);border-radius:12px;font-size:15px;margin:0}
+.real b{font-family:var(--display);font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--muted);margin:0}
+footer{font-size:13px;color:var(--muted)}
+
+.bar{position:fixed;inset-inline:0;bottom:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:10px 16px 10px 16px;
+  background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);
+  transform:translateY(0);transition:transform .2s ease}
+.bar.off{transform:translateY(110%)}
+.bar .k{font-size:13px;color:var(--muted);display:block}
+.bar .v{font-family:var(--display);font-weight:800;font-size:22px;color:var(--green);font-variant-numeric:tabular-nums}
+.bar button{font:700 15px var(--body);border:0;border-radius:999px;background:var(--green);color:var(--surface);padding:10px 18px;min-height:44px;cursor:pointer}
+
+@media (min-width:521px){
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px}
+  .stat .v{font-size:22px}
+}
+@media (min-width:860px){
+  body{padding-top:32px;padding-bottom:48px}
+  .grid{grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px}
+  .card{padding:24px}
+  .bar{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head><body>
+<div class="wrap" dir="rtl">
+  <header>
+    <span class="tag">הכסף שלי, הבחירות שלי</span>
+    <h1>מחשבון ריבית דריבית</h1>
+    <p class="lead">כמה יצטבר אם תפקידו סכום קבוע בכל חודש? שנו את המספרים וראו איך הזמן והתשואה עובדים בשבילכם.</p>
+  </header>
+
+  <div class="grid">
+    <section class="card" aria-label="נתונים">
+      <form id="f" novalidate autocomplete="off">
+        <div class="field" data-f="initial"><label for="initial">סכום התחלתי</label>
+          <div class="input"><span>₪</span><input id="initial" inputmode="decimal" enterkeyhint="next" value="0"></div><p class="err" id="initial-err" aria-live="polite"></p></div>
+        <div class="field" data-f="monthly"><label for="monthly">הפקדה חודשית</label>
+          <div class="input"><span>₪</span><input id="monthly" inputmode="decimal" enterkeyhint="next" value="500"></div><p class="err" id="monthly-err" aria-live="polite"></p></div>
+        <div class="field" data-f="years"><label for="years">מספר שנים</label>
+          <div class="input"><span>שנים</span><input id="years" inputmode="numeric" enterkeyhint="next" value="45"></div><p class="err" id="years-err" aria-live="polite"></p></div>
+        <div class="field" data-f="rate"><label for="rate">תשואה שנתית ממוצעת</label>
+          <div class="input"><span>%</span><input id="rate" inputmode="decimal" enterkeyhint="next" value="5"></div><p class="err" id="rate-err" aria-live="polite"></p>
+          <div class="chips" data-for="rate" role="group" aria-label="תרחישי תשואה"><button type="button" data-v="3">שמרני 3%</button><button type="button" data-v="5">ממוצע 5%</button><button type="button" data-v="7">אופטימי 7%</button></div></div>
+        <div class="row2">
+          <div class="field" data-f="feeD"><label for="feeD">דמי ניהול מהפקדה</label>
+            <div class="input"><span>%</span><input id="feeD" inputmode="decimal" enterkeyhint="next" value="0"></div><p class="err" id="feeD-err" aria-live="polite"></p></div>
+          <div class="field" data-f="feeB"><label for="feeB">דמי ניהול מצבירה (שנתי)</label>
+            <div class="input"><span>%</span><input id="feeB" inputmode="decimal" enterkeyhint="next" value="0"></div><p class="err" id="feeB-err" aria-live="polite"></p></div>
+        </div>
+        <button type="button" id="go" class="go">חישוב</button>
+      </form>
+    </section>
+
+    <section class="card results" id="results" aria-label="תוצאות">
+      <div class="big"><span class="k">הסכום בסוף התקופה</span><span class="v" id="total" aria-live="polite">—</span></div>
+      <div class="stats">
+        <div class="stat"><span class="k"><i class="dot" style="background:var(--deposit)"></i>הפקדתם</span><span class="v" id="dep">—</span></div>
+        <div class="stat" id="gainBox"><span class="k"><i class="dot" id="gainDot" style="background:var(--growth)"></i><span id="gainK">הריבית דריבית הוסיפה</span></span><span class="v" id="gain">—</span></div>
+        <div class="stat" id="feeBox" hidden><span class="k"><i class="dot" style="background:var(--muted)"></i>דמי ניהול ששולמו</span><span class="v" id="feev">—</span></div>
+      </div>
+      <div class="seg" role="group" aria-label="תצוגה"><button type="button" id="vChart" aria-pressed="true">גרף</button><button type="button" id="vTable" aria-pressed="false">טבלה שנתית</button></div>
+      <div id="chartBox"><div class="chart-wrap">
+        <div class="chart" id="chart" role="img" aria-label="גרף צבירה לפי שנים"></div>
+        <div class="tip" id="tip" hidden></div>
+      </div>
+      <ul class="legend">
+        <li><i class="dot" style="background:var(--growth)"></i>הסכום שנצבר</li>
+        <li><i class="dot" style="background:var(--deposit)"></i>מה שהפקדתם</li>
+      </ul>
+      <p class="hint">געו בגרף כדי לראות כל שנה.</p></div>
+      <div class="tblw" id="tblBox" hidden><table><thead><tr><th>שנה</th><th>הופקד</th><th>נצבר</th><th>רווח</th></tr></thead><tbody id="tbody"></tbody></table></div>
+      <p class="note">החישוב מניח הפקדה בסוף כל חודש וריבית חודשית של התשואה השנתית חלקי 12. דמי ניהול מהפקדה נגרעים מכל הפקדה, ודמי ניהול מצבירה נגרעים מדי חודש מהסכום שנצבר (שיעור שנתי חלקי 12). כפתורי התשואה הם תרחישים להמחשה, לא תחזית.</p>
+    </section>
+  </div>
+
+  <footer>המחשבון להמחשה בלבד. התשואה אינה מובטחת, ותשואות עבר אינן מעידות על תשואות עתידיות. אין באמור ייעוץ, שיווק או המלצת השקעה אישית. · זהבה טרקין</footer>
+</div>
+
+<div class="bar off" id="bar" dir="rtl" aria-hidden="true">
+  <div><span class="k">הסכום בסוף התקופה</span><span class="v" id="barV">—</span></div>
+  <button type="button" id="barBtn" tabindex="-1">לתוצאות ולגרף</button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id)};
+  var ils=function(n){return '₪'+Math.round(Math.abs(n)).toLocaleString('he-IL')};
+  var pctTxt=function(n){return (Math.round(n*1000)/1000).toLocaleString('he-IL')};
+
+  var RULES={
+    initial:{money:true,max:10000000,unit:'₪'},
+    monthly:{money:true,max:100000,unit:'₪'},
+    rate:{max:20,unit:'%'},
+    years:{max:70,unit:'שנים',int:true},
+    infl:{max:15,unit:'%'},
+    step:{max:20,unit:'%'},
+    feeD:{max:10,unit:'%'},
+    feeB:{max:3,unit:'%'}
+  };
+
+  function parse(id){
+    var r=RULES[id], s=String($(id).value).replace(/[‎‏\s₪%]/g,'');
+    if(s==='') return {v:0,msg:''};
+    if(r.money && /^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s=s.replace(/,/g,'');
+    else s=s.replace(',','.');
+    if(!/^-?(\d+\.?\d*|\.\d+)$/.test(s)) return {v:0,msg:'נא להקליד מספר בלבד'};
+    var v=parseFloat(s);
+    if(v<0) return {v:0,msg:'רק מספר חיובי. חישבנו לפי 0'};
+    if(v>r.max) return {v:r.max,msg:'המקסימום כאן הוא '+r.max.toLocaleString('he-IL')+' '+r.unit+'. חישבנו לפי '+r.max.toLocaleString('he-IL')};
+    if(r.int && v!==Math.round(v)){var w=Math.round(v);return {v:w,msg:'חישבנו לפי '+w+' שנים שלמות'};}
+    return {v:v,msg:''};
+  }
+  function read(id){
+    var p=parse(id), field=document.querySelector('[data-f="'+id+'"]');
+    $(id+'-err').textContent=p.msg;
+    field.classList.toggle('bad',!!p.msg);
+    $(id).setAttribute('aria-invalid',p.msg?'true':'false');
+    if(p.msg) $(id).setAttribute('aria-describedby',id+'-err'); else $(id).removeAttribute('aria-describedby');
+    return p.v;
+  }
+
+  function calc(){
+    var P=read('initial'),M=read('monthly'),R=read('rate')/100,Y=read('years'),I=0,S=0, FD=read('feeD')/100, FB=read('feeB')/100;
+    var k=12, gap=1, start=false, n=12, tax=0;
+    var g=Math.pow(1+R/n,n/12)-1;
+    var net=function(b,d){return b-tax*Math.max(0,b-d)};
+    var bal=P, dep=P, fees=0, rows=[{y:0,bal:net(P,P),dep:P,gross:P}];
+    for(var m=1;m<=Y*12;m++){
+      var amt=M*Math.pow(1+S,Math.floor((m-1)/12));
+      if(start&&(m-1)%gap===0){bal+=amt*(1-FD);fees+=amt*FD;dep+=amt;}
+      bal*=1+g;
+      var fm=bal*FB/12;bal-=fm;fees+=fm;
+      if(!start&&m%gap===0){bal+=amt*(1-FD);fees+=amt*FD;dep+=amt;}
+      if(m%12===0)rows.push({y:m/12,bal:net(bal,dep),dep:dep,gross:bal,fees:fees});
+    }
+    var fin=net(bal,dep), deflate=Math.pow(1+I,Y);
+    return {rows:rows,bal:fin,gross:bal,fees:fees,feeOn:(FD>0||FB>0),dep:dep,Y:Y,I:I,R:R,tax:tax,cashReal:dep/deflate,balReal:fin/deflate};
+  }
+
+  var last=null;
+  function short(t){
+    if(t>=1e6) return (Math.round(t/1e5)/10).toLocaleString('he-IL')+'M';
+    if(t>=1e3) return (Math.round(t/1e2)/10).toLocaleString('he-IL')+'K';
+    return String(Math.round(t));
+  }
+  function chart(d){
+    var el=$('chart'), W=Math.max(280,Math.round(el.clientWidth||640)), phone=W<520;
+    var H=phone?250:300, fs=phone?12:13;
+    var max=1000;d.rows.forEach(function(r){max=Math.max(max,r.bal,r.dep)});
+    var raw=max/4, p=Math.pow(10,Math.floor(Math.log10(raw||1)));
+    var step=[1,2,2.5,5,10].filter(function(k){return k*p>=raw})[0]*p;
+    var top=Math.ceil(max/step)*step;
+    var pl=Math.max(34,short(top).length*fs*0.62+12), pr=12, pt=12, pb=40, iw=W-pl-pr, ih=H-pt-pb;
+    var Y=Math.max(d.Y,1);
+    var x=function(y){return pl+iw*(y/Y)}, yv=function(v){return pt+ih*(1-v/top)};
+    var cs=getComputedStyle(document.documentElement), c=function(k){return cs.getPropertyValue(k).trim()};
+    var g='', t;
+    for(t=0;t<=top+1e-6;t+=step){
+      g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+yv(t)+'" y2="'+yv(t)+'" stroke="'+c('--line')+'" stroke-width="1"/>'+
+         '<text x="'+(pl-6)+'" y="'+(yv(t)+4)+'" text-anchor="end" font-size="'+fs+'" fill="'+c('--muted')+'" font-family="Heebo,Arial">'+short(t)+'</text>';
+    }
+    var xs=Y<=10?1:Y<=25?5:10;
+    if(phone&&Y>10&&Y<=25) xs=5;
+    for(t=0;t<=Y;t+=xs){g+='<text x="'+x(t)+'" y="'+(H-pb+18)+'" text-anchor="middle" font-size="'+fs+'" fill="'+c('--muted')+'" font-family="Heebo,Arial">'+t+'</text>';}
+    g+='<text x="'+(pl+iw/2)+'" y="'+(H-4)+'" text-anchor="middle" font-size="'+fs+'" fill="'+c('--muted')+'" font-family="Heebo,Arial">שנים</text>';
+    var lr=d.rows[d.rows.length-1];
+    var area=function(k){return 'M'+x(0)+','+yv(0)+' '+d.rows.map(function(r){return 'L'+x(r.y)+','+yv(r[k])}).join(' ')+' L'+x(lr.y)+','+yv(0)+' Z'};
+    g+='<path d="'+area('bal')+'" fill="'+c('--growth')+'" fill-opacity=".85"/>'+
+       '<path d="'+area('dep')+'" fill="'+c('--deposit')+'" fill-opacity="'+(d.bal<d.dep?'.55':'1')+'"/>'+
+       '<circle cx="'+x(lr.y)+'" cy="'+yv(lr.bal)+'" r="5" fill="'+c('--growth')+'" stroke="'+c('--surface')+'" stroke-width="2"/>'+
+       '<line id="cur" x1="0" x2="0" y1="'+pt+'" y2="'+(pt+ih)+'" stroke="'+c('--ink')+'" stroke-opacity=".35" stroke-width="1.5" visibility="hidden"/>'+
+       '<rect id="hit" x="'+pl+'" y="0" width="'+iw+'" height="'+(pt+ih)+'" fill="transparent"/>';
+    el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" xmlns="http://www.w3.org/2000/svg">'+g+'</svg>';
+    last={d:d,x:x,pl:pl,iw:iw,Y:Y,W:W};
+    $('tip').hidden=true;
+  }
+
+  function showTip(clientX){
+    if(!last) return;
+    var svg=$('chart').querySelector('svg'), b=svg.getBoundingClientRect();
+    var px=(clientX-b.left)*(last.W/b.width);
+    var yr=Math.round(((px-last.pl)/last.iw)*last.Y);
+    yr=Math.max(0,Math.min(last.d.Y,yr));
+    var row=last.d.rows[yr]; if(!row) return;
+    var cx=last.x(yr), cur=svg.querySelector('#cur');
+    cur.setAttribute('x1',cx);cur.setAttribute('x2',cx);cur.setAttribute('visibility','visible');
+    var tip=$('tip');
+    tip.innerHTML='<div>שנה <b>'+yr+'</b></div><div>נצבר: <b>'+ils(row.bal)+'</b></div><div>הופקד: <b>'+ils(row.dep)+'</b></div>';
+    tip.hidden=false;
+    var left=cx*(b.width/last.W), tw=tip.offsetWidth, wrapW=$('chart').clientWidth;
+    tip.style.left=Math.max(0,Math.min(wrapW-tw,left-tw/2))+'px';
+  }
+  function hideTip(){
+    $('tip').hidden=true;
+    var cur=$('chart').querySelector('#cur'); if(cur) cur.setAttribute('visibility','hidden');
+  }
+  $('chart').addEventListener('pointerdown',function(e){showTip(e.clientX)});
+  $('chart').addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.buttons) showTip(e.clientX)});
+  $('chart').addEventListener('pointerleave',function(e){if(e.pointerType==='mouse') hideTip()});
+  document.addEventListener('pointerdown',function(e){if(!$('chart').contains(e.target)) hideTip()});
+
+  var cur=null;
+  function render(){
+    var d=calc(); cur=d;
+    $('total').textContent=ils(d.bal);
+    $('barV').textContent=ils(d.bal);
+    $('dep').textContent=ils(d.dep);
+    var diff=d.bal-d.dep, neg=diff<-0.5;
+    $('gainBox').classList.toggle('neg',neg);
+    $('gainDot').style.background=neg?'var(--cash)':'var(--growth)';
+    $('gainK').textContent=neg?('הפסד לעומת מה שהפקדתם'):'הריבית דריבית הוסיפה';
+    $('gain').textContent=(neg?'−':'')+ils(diff);
+    $('feev').textContent=ils(d.fees);$('feeBox').hidden=!d.feeOn;
+    $('tbody').innerHTML=d.rows.slice(1).map(function(r){return '<tr><td>'+r.y+'</td><td>'+ils(r.dep)+'</td><td>'+ils(r.bal)+'</td><td>'+(r.bal<r.dep-0.5?'−':'')+ils(r.bal-r.dep)+'</td></tr>'}).join('');
+    document.querySelectorAll('.chips').forEach(function(g){
+      var v=String($(g.dataset.for).value).trim().replace(',','.').replace('%','');
+      g.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(parseFloat(b.dataset.v)===parseFloat(v)))});
+    });
+    chart(d);
+  }
+
+  $('go').addEventListener('click',function(){render();$('results').scrollIntoView({behavior:'smooth',block:'start'})});
+  function view(t){$('chartBox').hidden=t;$('tblBox').hidden=!t;$('vChart').setAttribute('aria-pressed',String(!t));$('vTable').setAttribute('aria-pressed',String(t));if(!t&&cur)chart(cur)}
+  $('vChart').addEventListener('click',function(){view(false)});$('vTable').addEventListener('click',function(){view(true)});
+  document.querySelectorAll('#f input:not([type=checkbox])').forEach(function(el){
+    el.addEventListener('input',render);
+    el.addEventListener('focus',function(){setTimeout(function(){try{el.select()}catch(e){}},0)});
+    el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();el.blur()}});
+  });
+  $('f').addEventListener('submit',function(e){e.preventDefault()});
+  document.querySelectorAll('.chips button').forEach(function(b){b.addEventListener('click',function(){
+    $(b.parentNode.dataset.for).value=b.dataset.v;render();
+  })});
+
+  var bar=$('bar');
+  $('barBtn').addEventListener('click',function(){$('results').scrollIntoView({behavior:'smooth',block:'start'})});
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(function(es){es.forEach(function(e){bar.classList.toggle('off',e.isIntersecting)})},{threshold:0.12}).observe($('results'));
+  }
+  var rt;
+  if('ResizeObserver' in window){
+    var lw=0;new ResizeObserver(function(){var w=$('chart').clientWidth;if(w!==lw){lw=w;clearTimeout(rt);rt=setTimeout(function(){if(cur)chart(cur)},60)}}).observe($('chart'));
+  }else{
+    window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(cur)chart(cur)},100)});
+  }
+  var mq=window.matchMedia('(prefers-color-scheme: dark)');
+  if(mq.addEventListener) mq.addEventListener('change',render);
+  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  render();
+})();
+</script>
+</body></html>
