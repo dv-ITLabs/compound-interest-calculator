@@ -47,10 +47,6 @@ label,.lbl{font-weight:700;font-size:15px}
 .presets{display:flex;flex-wrap:wrap;gap:8px}
 .presets button{font:500 15px var(--body);border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:10px 16px;min-height:44px;cursor:pointer}
 .presets button:hover,.presets button:focus-visible{border-color:var(--green);color:var(--green);outline:none}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chips button{font:500 14px var(--body);border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer}
-.chips button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
-.chips button[aria-pressed="true"]{background:var(--green-soft);border-color:var(--green);color:var(--green);font-weight:700}
 .presets button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--surface)}
 
 .results{display:flex;flex-direction:column;gap:18px;scroll-margin-top:16px}
@@ -134,7 +130,7 @@ footer{font-size:13px;color:var(--muted)}
           <div class="input"><span>שנים</span><input id="years" inputmode="numeric" enterkeyhint="next" value="45"></div><p class="err" id="years-err" aria-live="polite"></p></div>
         <div class="field" data-f="rate"><label for="rate">תשואה שנתית ממוצעת</label>
           <div class="input"><span>%</span><input id="rate" inputmode="decimal" enterkeyhint="next" value="5"></div><p class="err" id="rate-err" aria-live="polite"></p>
-          <div class="chips" data-for="rate" role="group" aria-label="תרחישי תשואה"><button type="button" data-v="3">שמרני 3%</button><button type="button" data-v="5">ממוצע 5%</button><button type="button" data-v="7">אופטימי 7%</button></div></div>
+          </div>
         <div class="row2">
           <div class="field" data-f="feeD"><label for="feeD">דמי ניהול מהפקדה</label>
             <div class="input"><span>%</span><input id="feeD" inputmode="decimal" enterkeyhint="next" value="0"></div><p class="err" id="feeD-err" aria-live="polite"></p></div>
@@ -163,7 +159,7 @@ footer{font-size:13px;color:var(--muted)}
       </ul>
       <p class="hint">געו בגרף כדי לראות כל שנה.</p></div>
       <div class="tblw" id="tblBox" hidden><table><thead><tr><th>שנה</th><th>הופקד</th><th>נצבר</th><th>רווח</th></tr></thead><tbody id="tbody"></tbody></table></div>
-      <p class="note">החישוב מניח הפקדה בסוף כל חודש וריבית חודשית של התשואה השנתית חלקי 12. דמי ניהול מהפקדה נגרעים מכל הפקדה, ודמי ניהול מצבירה נגרעים מדי חודש מהסכום שנצבר (שיעור שנתי חלקי 12). כפתורי התשואה הם תרחישים להמחשה, לא תחזית.</p>
+      <p class="note">ההפקדות מתבצעות בסוף כל חודש. התשואה מתווספת פעם בשנה, בסוף כל שנה, על היתרה לאחר ההפקדה החודשית האחרונה. דמי ניהול מהפקדה נגרעים מכל הפקדה, ודמי ניהול מצבירה נגרעים פעם בשנה מהיתרה לאחר התשואה.</p>
     </section>
   </div>
 
@@ -215,21 +211,18 @@ footer{font-size:13px;color:var(--muted)}
   }
 
   function calc(){
-    var P=read('initial'),M=read('monthly'),R=read('rate')/100,Y=read('years'),I=0,S=0, FD=read('feeD')/100, FB=read('feeB')/100;
-    var k=12, gap=1, start=false, n=12, tax=0;
-    var g=Math.pow(1+R/n,n/12)-1;
-    var net=function(b,d){return b-tax*Math.max(0,b-d)};
-    var bal=P, dep=P, fees=0, rows=[{y:0,bal:net(P,P),dep:P,gross:P}];
+    var P=read('initial'),M=read('monthly'),R=read('rate')/100,Y=read('years'),FD=read('feeD')/100,FB=read('feeB')/100;
+    var bal=P, dep=P, fees=0, rows=[{y:0,bal:P,dep:P,gross:P}];
     for(var m=1;m<=Y*12;m++){
-      var amt=M*Math.pow(1+S,Math.floor((m-1)/12));
-      if(start&&(m-1)%gap===0){bal+=amt*(1-FD);fees+=amt*FD;dep+=amt;}
-      bal*=1+g;
-      var fm=bal*FB/12;bal-=fm;fees+=fm;
-      if(!start&&m%gap===0){bal+=amt*(1-FD);fees+=amt*FD;dep+=amt;}
-      if(m%12===0)rows.push({y:m/12,bal:net(bal,dep),dep:dep,gross:bal,fees:fees});
+      var amt=M;
+      bal+=amt*(1-FD);fees+=amt*FD;dep+=amt;
+      if(m%12===0){
+        bal*=1+R;
+        var fy=bal*FB;bal-=fy;fees+=fy;
+        rows.push({y:m/12,bal:bal,dep:dep,gross:bal,fees:fees});
+      }
     }
-    var fin=net(bal,dep), deflate=Math.pow(1+I,Y);
-    return {rows:rows,bal:fin,gross:bal,fees:fees,feeOn:(FD>0||FB>0),dep:dep,Y:Y,I:I,R:R,tax:tax,cashReal:dep/deflate,balReal:fin/deflate};
+    return {rows:rows,bal:bal,gross:bal,fees:fees,feeOn:(FD>0||FB>0),dep:dep,Y:Y,R:R};
   }
 
   var last=null;
@@ -307,10 +300,6 @@ footer{font-size:13px;color:var(--muted)}
     $('gain').textContent=(neg?'−':'')+ils(diff);
     $('feev').textContent=ils(d.fees);$('feeBox').hidden=!d.feeOn;
     $('tbody').innerHTML=d.rows.slice(1).map(function(r){return '<tr><td>'+r.y+'</td><td>'+ils(r.dep)+'</td><td>'+ils(r.bal)+'</td><td>'+(r.bal<r.dep-0.5?'−':'')+ils(r.bal-r.dep)+'</td></tr>'}).join('');
-    document.querySelectorAll('.chips').forEach(function(g){
-      var v=String($(g.dataset.for).value).trim().replace(',','.').replace('%','');
-      g.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(parseFloat(b.dataset.v)===parseFloat(v)))});
-    });
     chart(d);
   }
 
@@ -323,9 +312,6 @@ footer{font-size:13px;color:var(--muted)}
     el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();el.blur()}});
   });
   $('f').addEventListener('submit',function(e){e.preventDefault()});
-  document.querySelectorAll('.chips button').forEach(function(b){b.addEventListener('click',function(){
-    $(b.parentNode.dataset.for).value=b.dataset.v;render();
-  })});
 
   var bar=$('bar');
   $('barBtn').addEventListener('click',function(){$('results').scrollIntoView({behavior:'smooth',block:'start'})});
