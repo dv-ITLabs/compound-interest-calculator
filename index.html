@@ -159,7 +159,7 @@ footer{font-size:13px;color:var(--muted)}
       </ul>
       <p class="hint">געו בגרף כדי לראות כל שנה.</p></div>
       <div class="tblw" id="tblBox" hidden><table><thead><tr><th>שנה</th><th>הופקד</th><th>נצבר</th><th>רווח</th></tr></thead><tbody id="tbody"></tbody></table></div>
-      <p class="note">ההפקדות מתבצעות בסוף כל חודש. התשואה מתווספת פעם בשנה, בסוף כל שנה, על היתרה לאחר ההפקדה החודשית האחרונה. דמי ניהול מהפקדה נגרעים מכל הפקדה, ודמי ניהול מצבירה נגרעים פעם בשנה מהיתרה לאחר התשואה.</p>
+      <p class="note">התשואה השנתית מומרת לריבית חודשית אפקטיבית: (1 + התשואה השנתית) בחזקת 1/12, פחות 1, והריבית מתווספת מדי חודש. ההפקדה הראשונית מתחילה לצבור מיד; ההפקדות החודשיות מתבצעות בתחילת כל חודש, החל מהחודש השני. דמי ניהול מהפקדה נגרעים מכל הפקדה, ודמי ניהול מצבירה נגבים מדי חודש (השיעור השנתי חלקי 12).</p>
     </section>
   </div>
 
@@ -212,15 +212,13 @@ footer{font-size:13px;color:var(--muted)}
 
   function calc(){
     var P=read('initial'),M=read('monthly'),R=read('rate')/100,Y=read('years'),FD=read('feeD')/100,FB=read('feeB')/100;
+    var g=Math.pow(1+R,1/12)-1;
     var bal=P, dep=P, fees=0, rows=[{y:0,bal:P,dep:P,gross:P}];
     for(var m=1;m<=Y*12;m++){
-      var amt=M;
-      bal+=amt*(1-FD);fees+=amt*FD;dep+=amt;
-      if(m%12===0){
-        bal*=1+R;
-        var fy=bal*FB;bal-=fy;fees+=fy;
-        rows.push({y:m/12,bal:bal,dep:dep,gross:bal,fees:fees});
-      }
+      if(m>=2){bal+=M*(1-FD);fees+=M*FD;dep+=M;}
+      bal*=1+g;
+      var fm=bal*FB/12;bal-=fm;fees+=fm;
+      if(m%12===0)rows.push({y:m/12,bal:bal,dep:dep,gross:bal,fees:fees});
     }
     return {rows:rows,bal:bal,gross:bal,fees:fees,feeOn:(FD>0||FB>0),dep:dep,Y:Y,R:R};
   }
